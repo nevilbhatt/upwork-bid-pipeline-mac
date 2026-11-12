@@ -1,0 +1,32 @@
+PORTFOLIO PROJECT 04: Zikhara AI  (upload)
+
+Project title  (52/70)
+SaaS Google Ads: Conversion Rate from 1.76% to 4.55%
+
+Your role  (87/100)
+Google Ads strategist: tracking, bidding strategy, keyword segmentation and A/B testing
+
+Project description  (412/600)
+Zikhara AI, a SaaS tool for ecommerce content, had a conversion rate around 1.76% and only 3 to 5 sign-ups every two weeks, so cost per lead was too high. We fixed conversion tracking, moved to Maximise Conversions with a target CPA portfolio and a CPC cap, rebuilt keywords into tight ad groups and ran A/B tests on ads and landing pages. Reported result: 78+ sign-ups, a 4.55% conversion rate and a $64.20 CPA.
+
+Skills and deliverables  (type each one and pick the closest match from Upwork's list)
+- Google Ads
+- Pay Per Click Advertising
+- Search Engine Marketing
+- Lead Generation
+- Conversion Tracking
+
+Images, in this order (the first one becomes the thumbnail)
+1. 1-cover.png
+   Caption: Zikhara AI: 1.76% to 4.55% conversion rate, before and after. From 3 to 5 sign-ups a fortnight to 78+ for an AI SaaS.
+2. 2-results.png
+   Caption: Headline numbers from the Zikhara AI Google Ads work, as reported in the case study.
+3. 3-what-we-did.png
+   Caption: The five steps we took for Zikhara AI, in the order we did them.
+
+Optional document
+The original PDF from your Drive folder: "Zikhara AI  Google Ads Case Study.pdf"
+Before adding it, open the first and last page and check there's no website, email, phone number or agency logo on it.
+
+Left out on purpose
+Nothing.

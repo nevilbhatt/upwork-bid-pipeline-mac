@@ -1,0 +1,32 @@
+PORTFOLIO PROJECT 05: La ViE MD  (upload)
+
+Project title  (56/70)
+Med Spa Google Ads Cleanup: 155 Conversions at 5.11% CVR
+
+Your role  (74/100)
+Google Ads strategist: keyword cleanup, GTM tracking fixes and ad rewrites
+
+Project description  (463/600)
+La ViE MD, a med spa in Danville and Los Gatos, was getting lots of unqualified leads from broad match and overlapping keywords, and Google Tag Manager errors meant conversions misfired or went unrecorded. We rebuilt the keyword set with negatives from real search terms, fixed tracking for forms, bookings and Stripe checkouts, tightened audience and device bids and rewrote every ad. Reported result: 155 conversions at a 5.11% conversion rate and a $83.92 CPA.
+
+Skills and deliverables  (type each one and pick the closest match from Upwork's list)
+- Google Ads
+- Google Tag Manager
+- Conversion Tracking
+- Pay Per Click Advertising
+- Lead Generation
+
+Images, in this order (the first one becomes the thumbnail)
+1. 1-cover.png
+   Caption: La ViE MD: 155 conversions at a 5.11% conversion rate. Cutting junk leads and fixing broken tracking for a med spa.
+2. 2-results.png
+   Caption: Headline numbers from the La ViE MD Google Ads work, as reported in the case study.
+3. 3-what-we-did.png
+   Caption: The five steps we took for La ViE MD, in the order we did them.
+
+Optional document
+The original PDF from your Drive folder: "La ViE MD  Google Ads Case Study.pdf"
+Before adding it, open the first and last page and check there's no website, email, phone number or agency logo on it.
+
+Left out on purpose
+Nothing. The PDF doesn't confirm the $ is USD.

@@ -1,0 +1,32 @@
+PORTFOLIO PROJECT 14: Saitech Inc.  (optional)
+
+Project title  (54/70)
+Merchant Center and SEO Fix for an Enterprise IT Store
+
+Your role  (82/100)
+Merchant Center and SEO strategist: feed cleanup, product schema and technical SEO
+
+Project description  (465/600)
+Saitech sells enterprise servers, AI hardware and networking gear. Its large catalogue lacked structured SEO, and currency mismatches, duplicate feeds and policy gaps were hurting free listings and ads. We fixed crawl and speed issues, corrected product schema with price, brand and GTIN, consolidated the feeds, standardised currencies and brought product pages in line with Merchant Center rules. Reported result: 2.08M impressions, 16K+ clicks and 84K+ sessions.
+
+Skills and deliverables  (type each one and pick the closest match from Upwork's list)
+- Google Merchant Center
+- Search Engine Optimization
+- Google Shopping
+- Technical SEO
+- Schema Markup
+
+Images, in this order (the first one becomes the thumbnail)
+1. 1-cover.png
+   Caption: Saitech Inc.: 2.08M search impressions. Clean feeds and product data for an enterprise IT catalogue.
+2. 2-results.png
+   Caption: Headline numbers from the Saitech Inc. Merchant Center work, as reported in the case study.
+3. 3-what-we-did.png
+   Caption: The five steps we took for Saitech Inc., in the order we did them.
+
+Optional document
+The original PDF from your Drive folder: "Saitech Inc.  SEO and Merchant Center Case Study.pdf"
+Before adding it, open the first and last page and check there's no website, email, phone number or agency logo on it.
+
+Left out on purpose
+ROI 70% (the PDF doesn't explain it).

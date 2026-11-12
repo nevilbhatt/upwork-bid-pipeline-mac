@@ -1,0 +1,32 @@
+PORTFOLIO PROJECT 01: KindtoKidz  (upload)
+
+Project title  (61/70)
+Google Shopping and PMax Rebuild: 23.34x ROAS for a Toy Store
+
+Your role  (79/100)
+Google Ads strategist: tracking rebuild, Performance Max and Shopping structure
+
+Project description  (435/600)
+KindtoKidz, an Australian Montessori toy store, was spending without proportional revenue. Conversions came in at low value and broad Shopping targeting hid their best products. We rebuilt conversion tracking from scratch, ran feed-only and asset-rich Performance Max alongside product-level Standard Shopping, and added retargeting for cart and checkout drop-offs. Result: a reported 23.34x ROAS on AUD 151,681.34 in conversion value.
+
+Skills and deliverables  (type each one and pick the closest match from Upwork's list)
+- Google Ads
+- Google Shopping
+- Performance Max
+- Google Merchant Center
+- Conversion Tracking
+
+Images, in this order (the first one becomes the thumbnail)
+1. 1-cover.png
+   Caption: KindtoKidz: 23.34x return on ad spend. Shopping and Performance Max rebuild for a Montessori toy store.
+2. 2-results.png
+   Caption: Headline numbers from the KindtoKidz Google Ads work, as reported in the case study.
+3. 3-what-we-did.png
+   Caption: The five steps we took for KindtoKidz, in the order we did them.
+
+Optional document
+The original PDF from your Drive folder: "KindtoKidz  Google Ads E-commerce Case Study.pdf"
+Before adding it, open the first and last page and check there's no website, email, phone number or agency logo on it.
+
+Left out on purpose
+Average CTR (the PDF notes 1.71% doesn't match its own clicks and impressions) and the fractional conversions figure.

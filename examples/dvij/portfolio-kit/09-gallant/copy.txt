@@ -1,0 +1,32 @@
+PORTFOLIO PROJECT 09: Gallant  (upload)
+
+Project title  (56/70)
+New Brand Launch on Google Ads: 52 Sales and a 2.19 ROAS
+
+Your role  (71/100)
+Google Ads strategist: launch research, tracking, structure and bidding
+
+Project description  (406/600)
+Gallant was a new Australian menswear brand launching with no campaign history and a small budget in a crowded market. We researched competitor ads, pricing and keyword intent, set up conversion tracking on every product page, split campaigns by product category and used manual bidding to buy relevant clicks cheaply while the data built up. Reported result for the launch: 52 conversions and a 2.19 ROAS.
+
+Skills and deliverables  (type each one and pick the closest match from Upwork's list)
+- Google Ads
+- Google Shopping
+- Google Ads Account Setup
+- Conversion Tracking
+- Pay Per Click Advertising
+
+Images, in this order (the first one becomes the thumbnail)
+1. 1-cover.png
+   Caption: Gallant: 2.19 ROAS from a cold start. Launching a new menswear brand with no account history.
+2. 2-results.png
+   Caption: Headline numbers from the Gallant Google Ads work, as reported in the case study.
+3. 3-what-we-did.png
+   Caption: The five steps we took for Gallant, in the order we did them.
+
+Optional document
+The original PDF from your Drive folder: "Gallant  Google Ads E-commerce Case Study.pdf"
+Before adding it, open the first and last page and check there's no website, email, phone number or agency logo on it.
+
+Left out on purpose
+Conversion value and CPC (the PDF notes they don't reconcile with its own ROAS).

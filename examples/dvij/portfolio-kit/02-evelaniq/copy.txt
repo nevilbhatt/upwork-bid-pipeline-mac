@@ -1,0 +1,32 @@
+PORTFOLIO PROJECT 02: Evelaniq  (upload)
+
+Project title  (60/70)
+Account Turnaround: ROAS from 2.90x to 5.15x for a DTC Brand
+
+Your role  (76/100)
+Google Ads strategist: audit, account rebuild and Merchant Center feed fixes
+
+Project description  (463/600)
+Evelaniq came to us at a 2.90x average ROAS, below their profit target, after several previous managers left a fragmented account. Budget was spread across weak campaigns and Merchant Center had pricing and availability errors. We audited, rebuilt and simplified the structure, refocused Search and Performance Max on high-intent traffic, fixed the feed and cut wasted spend. Average ROAS rose to a reported 5.15x, with 77 conversions at an AUD 23.26 average CPA.
+
+Skills and deliverables  (type each one and pick the closest match from Upwork's list)
+- Google Ads
+- Google Ads Audit
+- Performance Max
+- Google Merchant Center
+- Google Shopping
+
+Images, in this order (the first one becomes the thumbnail)
+1. 1-cover.png
+   Caption: Evelaniq: 2.90x to 5.15x average ROAS, before and after. Turning around a fragmented account left by previous managers.
+2. 2-results.png
+   Caption: Headline numbers from the Evelaniq Google Ads work, as reported in the case study.
+3. 3-what-we-did.png
+   Caption: The five steps we took for Evelaniq, in the order we did them.
+
+Optional document
+The original PDF from your Drive folder: "Evelaniq  Google Ads E-commerce Case Study.pdf"
+Before adding it, open the first and last page and check there's no website, email, phone number or agency logo on it.
+
+Left out on purpose
+Average cost and conversion value together (the PDF notes they don't reproduce 5.15x).

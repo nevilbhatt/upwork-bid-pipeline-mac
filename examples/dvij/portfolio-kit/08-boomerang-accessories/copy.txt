@@ -1,0 +1,32 @@
+PORTFOLIO PROJECT 08: Boomerang Accessories  (upload)
+
+Project title  (65/70)
+Shopping Feeds and SEO: $1.56M+ Online Sales for Auto Accessories
+
+Your role  (79/100)
+Shopping and SEO strategist: product feeds, Merchant Center and BigCommerce SEO
+
+Project description  (439/600)
+Boomerang Accessories, an OEM-grade vehicle accessory maker on BigCommerce, had low rankings, technical crawl issues and a weak feed for paid search. We audited the store, added schema and internal linking, earned relevant backlinks and built and enriched the product feeds that launched new Google Shopping campaigns. Reported result: $1.56M+ in online sales and 14.83M+ ad impressions on $146K+ ad spend, with a $342 average order value.
+
+Skills and deliverables  (type each one and pick the closest match from Upwork's list)
+- Google Shopping
+- Google Merchant Center
+- Search Engine Optimization
+- BigCommerce
+- Google Ads
+
+Images, in this order (the first one becomes the thumbnail)
+1. 1-cover.png
+   Caption: Boomerang Accessories: $1.56M+ online sales. Product feeds and SEO for an OEM-grade accessory brand.
+2. 2-results.png
+   Caption: Headline numbers from the Boomerang Accessories Google Shopping work, as reported in the case study.
+3. 3-what-we-did.png
+   Caption: The five steps we took for Boomerang Accessories, in the order we did them.
+
+Optional document
+The original PDF from your Drive folder: "Boomerang Accessories  E-commerce Marketing Case Study.pdf"
+Before adding it, open the first and last page and check there's no website, email, phone number or agency logo on it.
+
+Left out on purpose
+Average CPC (the PDF flags $68.52 as likely mislabelled). The PDF says online sales aren't all from ads, so no ROAS is shown.

@@ -1,0 +1,28 @@
+# Per-install settings and secrets: never commit
+config.json
+secrets/
+build/
+.clasp.json
+
+# Per-install prompts (written during setup). The templates and the example stay in git.
+prompts/*.md
+prompts/*.txt
+prompts/custom/
+
+# Per-install video assets and settings (examples live in examples/)
+video/assets/
+video/job.mhtml
+video/captions.srt
+video/video.json
+video/*.woff2
+video/.venv/
+
+# Runtime
+logs/
+work/
+backups/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db

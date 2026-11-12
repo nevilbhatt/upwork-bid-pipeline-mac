@@ -1,0 +1,33 @@
+UPWORK PORTFOLIO UPLOAD KIT: 17 case studies for Dvij K.
+
+What's in each folder
+- copy.txt: title, role, description, skills, image captions, and a note on what was left out and why
+- 1-cover.png, 2-results.png, 3-what-we-did.png: the three images, in upload order
+
+Which to upload
+- 01 to 13: upload these. They're your Google Ads and Meta Ads work, strongest first.
+- 14 to 17: optional. 14 is Merchant Center and SEO, 15 is a launch setup with no results, and 16 and 17 are SEO and organic social. Leave them out to keep the profile focused on paid ads.
+
+Check before you upload
+- 12 Avita Jewellery and 13 Diana's Closet: both PDFs show the same three numbers (37.6M+ impressions, 1.08%, and an order value of 1,043). One of the two PDFs is probably wrong. I left those numbers out of both. Ask whoever made the PDFs which one is right.
+- Every figure comes from your PDFs. Figures the PDFs themselves mark as not adding up were left out. Each copy.txt says what was dropped.
+
+How to add one project (do this 13 times)
+1. Go to upwork.com and log in as Dvij K.
+2. Click your photo in the top right corner. A menu opens. Click "Your profile".
+3. Scroll down to the "Portfolio" section. Click the round "+" button next to the word Portfolio.
+4. A page opens to add a portfolio project. You'll see boxes for Project title, Your role, Project description and Skills and deliverables.
+5. Open the project's copy.txt. Copy and paste the title, role and description into their boxes.
+6. In Skills and deliverables, type the first skill from copy.txt. A dropdown appears. Click the closest match. Repeat for all five. If a skill isn't in the list, pick the nearest one Upwork offers.
+7. In the content area, choose to add an image. Upload 1-cover.png first, then 2-results.png, then 3-what-we-did.png. The first image becomes the thumbnail clients see.
+8. If a caption box appears under an image, paste the matching caption from copy.txt.
+9. Leave "Related Upwork job" empty. These weren't Upwork contracts.
+10. Click "Preview" and check it. Then click "Publish".
+
+Order on your profile
+After you publish the first two, look at your profile. If the newest project shows first, add the rest in reverse (13 down to 03), so 01 KindtoKidz and 02 Evelaniq end up at the front. If the oldest shows first, keep going in number order.
+
+Your video script
+It says "This SaaS one, we took their leads up 250% and cut cost per lead by 35%". That result isn't in any of these 17 PDFs, so a client won't find it in your portfolio. Swap that line for one of these before you record:
+- "This one, we took their return on ad spend from 2.9 to 5.15." (Evelaniq, project 02)
+- "This SaaS one, we took their conversion rate from 1.76% to 4.55%." (Zikhara AI, project 04)

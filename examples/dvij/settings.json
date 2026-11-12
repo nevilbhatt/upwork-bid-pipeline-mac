@@ -1,0 +1,33 @@
+{
+  "instanceName": "NFlow",
+  "ownerName": "Dvij K.",
+  "ownerFirstName": "Dvij",
+  "ownerHeadline": "a Google Ads strategist",
+  "timeZone": "Asia/Kolkata",
+  "upworkServer": "upwork-dvij",
+  "enableDrafting": true,
+  "enableSubmitting": true,
+  "pollSeconds": 5,
+  "draftTimeoutSeconds": 480,
+  "submitTimeoutSeconds": 300,
+  "maxTurns": 30,
+  "approveAlerts": true,
+  "draftModel": "sonnet",
+  "submitModel": "sonnet",
+  "fitThreshold": 6,
+  "maxJobAgeHours": 6,
+  "uphuntSilentHours": 3,
+  "lowRateMax": 15,
+  "strongRating": 4.5,
+  "strongSpend": 10000,
+  "letter": {
+    "greeting": "Hey {name}!",
+    "greetingNoName": "Hey!",
+    "videoLine": "Here's a quick video for you:",
+    "warnBelowWords": 40,
+    "warnAboveWords": 120
+  },
+  "videoEnabled": true,
+  "videoShare": 1.0,
+  "videoTimeoutSeconds": 180
+}
