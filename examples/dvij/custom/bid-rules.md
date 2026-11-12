@@ -1,4 +1,4 @@
-- Hourly: bid between $20 and $40 an hour, matched to the client's range. Take the top of their range. If it is under $20, bid $20. If it is over $40, bid $40. If only one rate is given, treat it as the top. If no rate is given, bid $30 and start notes with "CHECK BID".
-- Fixed price: bid the client's budget. If the budget looks far too low for the scope, still bid it and say so in notes.
-- If the budget is missing or unreadable, read it from the description if stated. Otherwise propose a fair figure for the scope and start notes with "CHECK BID".
-- If the post demands something only Dvij can do, like a recorded Loom, a code word or a call before applying, still draft, and start notes with "NEEDS YOU:" plus what's required.
+- Hourly: bid between $20 and $40 an hour, matched to the client's range. Take the top of their range. If it is under $20, bid $20. If it is over $40, bid $40. If only one rate is given, treat it as the top. If no rate is given, bid $30.
+- Fixed price: bid the client's budget, even when it looks low for the scope.
+- If the budget is missing or unreadable, read it from the description if stated. Otherwise propose a fair figure for the scope.
+- These are Dvij's standing rules, so the bid never needs a note.

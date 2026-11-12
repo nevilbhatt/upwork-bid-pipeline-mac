@@ -176,7 +176,7 @@ function Relay-Alerts($resp) {
 }
 
 # ---------- Claude Code ----------
-function Run-Claude([string]$prompt, [string]$tools, [int]$timeoutSec, [string]$tag, [string]$model = '') {
+function Run-Claude([string]$prompt, [string]$tools, [int]$timeoutSec, [string]$tag, [string]$model = '', [string]$effort = '') {
   $stamp = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $tag
   $inFile = Join-Path $RunDir "$stamp.prompt.txt"
   $outFile = Join-Path $RunDir "$stamp.out.json"
@@ -184,6 +184,7 @@ function Run-Claude([string]$prompt, [string]$tools, [int]$timeoutSec, [string]$
   [System.IO.File]::WriteAllText($inFile, $prompt, $Utf8)
   $cliArgs = @('-p', '--output-format', 'json', '--max-turns', [string]$Cfg.maxTurns, '--allowedTools', $tools)
   if ($model) { $cliArgs += @('--model', $model) }
+  if ($effort) { $cliArgs += @('--effort', $effort) }
   $p = Start-Process -FilePath $script:ClaudeExe -ArgumentList $cliArgs -WorkingDirectory $WorkDir `
     -RedirectStandardInput $inFile -RedirectStandardOutput $outFile -RedirectStandardError $errFile `
     -NoNewWindow -PassThru
@@ -290,14 +291,18 @@ $Greeting = Letter-Setting 'greeting' 'Hey {name}!'
 $GreetingNoName = Letter-Setting 'greetingNoName' 'Hey!'
 $VideoLine = Letter-Setting 'videoLine' "Here's a quick video for you:"
 
-function Build-Letter([string]$firstName, [string]$body) {
+function Build-Letter([string]$firstName, [string]$body, [string]$opening = '') {
   $name = ($firstName -replace "[^\p{L}' -]", '').Trim()
   if ($name.Length -gt 20 -or $name -match ' ') { $name = '' }
   if ($name) { $name = $name.Substring(0, 1).ToUpper() + $name.Substring(1) }
   $greet = if ($name) { $Greeting.Replace('{name}', $name) } else { $GreetingNoName }
   $close = (Read-Prompt 'letter-close.txt').Trim()
   $head = if ($VideoLine) { "$greet $VideoLine`n$VideoMark" } else { $greet }
-  return ("$head`n`n" + $body.Trim() + "`n`n" + $close) -replace "`r`n", "`n"
+  # The client's required first words ("start your proposal with GADS") go on their own first line.
+  $lead = ''
+  $op = ($opening -replace '[\r\n]+', ' ').Trim().Trim('"').Trim()
+  if ($op -and $op.Length -le 80 -and $op -notmatch 'https?://|www\.|@') { $lead = "$op`n`n" }
+  return ($lead + "$head`n`n" + $body.Trim() + "`n`n" + $close) -replace "`r`n", "`n"
 }
 
 # No video: "Hey Sarah! Here's a quick video for you:" + the link line becomes just "Hey Sarah!".
@@ -424,7 +429,7 @@ $($job.questions)
 DESCRIPTION:
 $($job.description)
 "@
-  $r = Run-Claude ((Read-Prompt 'draft.md') + $jobBlock) 'WebFetch,WebSearch' ([int]$Cfg.draftTimeoutSeconds) 'draft' ([string]$Cfg.draftModel)
+  $r = Run-Claude ((Read-Prompt 'draft.md') + $jobBlock) 'WebFetch,WebSearch' ([int]$Cfg.draftTimeoutSeconds) 'draft' ([string]$Cfg.draftModel) ([string]$Cfg.draftEffort)
   return Finish-Draft $job $r
 }
 
@@ -449,7 +454,7 @@ function Finish-Draft($job, $r) {
   # The model writes only the first name and the two-paragraph body. Code adds the greeting,
   # the video line and the fixed close, so the shape of the letter can never drift.
   $body = Clean-Text ([string]$d.body)
-  if ($body) { $letter = Build-Letter ([string]$d.first_name) $body }
+  if ($body) { $letter = Build-Letter ([string]$d.first_name) $body (Clean-Text ([string]$d.opening)) }
   else {
     # An older draft prompt answered with a whole letter: keep it as it is, with no video line.
     $letter = Clean-Text ([string]$d.letter); $body = $letter
@@ -526,7 +531,7 @@ Screening answers:
 $($job.answers)
 "@
   $tools = 'mcp__' + [string]$Cfg.upworkServer
-  $r = Run-Claude $prompt $tools ([int]$Cfg.submitTimeoutSeconds) 'submit' ([string]$Cfg.submitModel)
+  $r = Run-Claude $prompt $tools ([int]$Cfg.submitTimeoutSeconds) 'submit' ([string]$Cfg.submitModel) ([string]$Cfg.submitEffort)
 
   # Nothing ran yet (usage limit or login hit at the very start): safe to try again later.
   if (($r.kind -eq 'limit' -or $r.kind -eq 'login') -and $r.turns -le 1) {

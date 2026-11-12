@@ -26,7 +26,7 @@ Rules for the body only. The code adds the greeting, the video line and the clos
 
 ## bid-rules.md
 
-How to pick the amount. Hourly: their range and how to land within the client's range. Fixed: whether to bid the budget. When to start notes with "CHECK BID". Keep "NEEDS YOU:" for posts that need something only the owner can do.
+How to pick the amount. Hourly: their range and how to land within the client's range. Fixed: whether to bid the budget. What to do when no budget is given. Make these standing rules so the bid never needs a note: the owner sees it in the Bid column anyway.
 
 ## letter-close.txt
 

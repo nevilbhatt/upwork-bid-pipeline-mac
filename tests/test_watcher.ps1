@@ -60,6 +60,19 @@ $l3 = Build-Letter 'tom' $body
 Check 'no video line configured: greeting then body' ($l3.StartsWith("Hi Tom,`n`nYour store") -and -not $l3.Contains('[VIDEO')) $l3
 Check 'custom no-name greeting' ((Build-Letter '' $body).StartsWith("Hi there,`n`n"))
 
+# 4b. The client's required opening ("start your proposal with GADS")
+Use-Letter ([pscustomobject]@{ greeting = 'Hey {name}!'; greetingNoName = 'Hey!'; videoLine = "Here's a quick video for you:" })
+$o = Build-Letter 'sarah' $body 'GADS'
+Check 'the required opening is the first line, on its own' ($o.StartsWith("GADS`n`nHey Sarah! Here's a quick video")) $o
+$o2 = Build-Letter 'sarah' $body '"blue whale"'
+Check 'quote marks round the opening are dropped, the words kept exactly' ($o2.StartsWith("blue whale`n`nHey Sarah!")) $o2
+$o3 = Build-Letter 'sarah' $body 'see https://evil.example'
+Check 'an opening with a link is refused' ($o3.StartsWith('Hey Sarah!')) $o3
+$o4 = Build-Letter 'sarah' $body ''
+Check 'no opening asked for: the letter starts with the greeting' ($o4.StartsWith('Hey Sarah!'))
+$o5 = Remove-VideoLine $o
+Check 'no video: the opening stays first and the video line goes' ($o5.StartsWith("GADS`n`nHey Sarah!`n`nYour store")) $o5
+
 # 5. Text clean-up
 $en = [string][char]0x2013; $em = [string][char]0x2014
 Check 'en dash between numbers becomes "to"' ((Clean-Text "3${en}5 days") -eq '3 to 5 days') (Clean-Text "3${en}5 days")
