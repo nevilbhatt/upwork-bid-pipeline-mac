@@ -28,7 +28,10 @@ foreach ($f in @('draft.md', 'submit.md', 'profile.md', 'letter-close.txt')) {
 # macOS: two launchd agents in the user's GUI session (so Claude Code can use its keychain login).
 # KeepAlive restarts a worker that exits or crashes; ThrottleInterval keeps that to once a minute.
 if ($IsMacOS) {
-  $pwsh = (Get-Command pwsh -CommandType Application | Select-Object -First 1).Source
+  # Homebrew's /opt/homebrew/bin/pwsh is a launcher that sets DOTNET_ROOT; the inner binary can't start
+  # without it, and its versioned Cellar path breaks on every brew upgrade. Prefer the launcher.
+  $pwsh = @('/opt/homebrew/bin/pwsh', '/usr/local/bin/pwsh') | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if (-not $pwsh) { $pwsh = (Get-Command pwsh -CommandType Application | Select-Object -First 1).Source }
   $claudePath = if ($claude.Source) { $claude.Source } else { $claude.FullName }
   $claudeDir = Split-Path -Parent $claudePath
   $pathVar = (@($claudeDir, (Split-Path -Parent $pwsh), '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin') | Select-Object -Unique) -join ':'
@@ -66,7 +69,6 @@ if ($IsMacOS) {
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>60</integer>
-  <key>ProcessType</key><string>Background</string>
   <key>StandardOutPath</key><string>$(& $esc (Join-Path $logDir "launchd-$role.out.log"))</string>
   <key>StandardErrorPath</key><string>$(& $esc (Join-Path $logDir "launchd-$role.err.log"))</string>
 </dict>

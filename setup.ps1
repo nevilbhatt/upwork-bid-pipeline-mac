@@ -252,7 +252,7 @@ $($j.description)
     $prompt = (Read-Text (Join-Path $Root 'prompts/draft.md')) + $block
     foreach ($v in @('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')) { if (Test-Path "Env:$v") { Remove-Item "Env:$v" } }
     $model = if ([string]$cfg.draftModel) { [string]$cfg.draftModel } else { 'opus' }
-    $cArgs = @('-p', '--output-format', 'text', '--max-turns', '30', '--allowedTools', 'WebFetch,WebSearch', '--model', $model)
+    $cArgs = @('-p', '--output-format', 'text', '--max-turns', '30', '--permission-mode', 'default', '--allowedTools', 'WebFetch,WebSearch', '--model', $model)
     if ([string]$cfg.draftEffort) { $cArgs += @('--effort', [string]$cfg.draftEffort) }
     Write-Host "Drafting with $model, effort $(if ($cfg.draftEffort) { $cfg.draftEffort } else { 'default' }) (takes up to a few minutes)..."
     $out = $prompt | & claude @cArgs

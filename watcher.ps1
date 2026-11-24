@@ -201,7 +201,8 @@ function Run-Claude([string]$prompt, [string]$tools, [int]$timeoutSec, [string]$
   $outFile = Join-Path $RunDir "$stamp.out.json"
   $errFile = Join-Path $RunDir "$stamp.err.txt"
   [System.IO.File]::WriteAllText($inFile, $prompt, $Utf8)
-  $cliArgs = @('-p', '--output-format', 'json', '--max-turns', [string]$Cfg.maxTurns, '--allowedTools', $tools)
+  # --permission-mode default: a user-wide bypass setting must never widen what a job post can reach.
+  $cliArgs = @('-p', '--output-format', 'json', '--max-turns', [string]$Cfg.maxTurns, '--permission-mode', 'default', '--allowedTools', $tools)
   if ($model) { $cliArgs += @('--model', $model) }
   if ($effort) { $cliArgs += @('--effort', $effort) }
   $p = Start-Process -FilePath $script:ClaudeExe -ArgumentList $cliArgs -WorkingDirectory $WorkDir `
