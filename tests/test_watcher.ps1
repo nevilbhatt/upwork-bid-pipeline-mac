@@ -1,5 +1,5 @@
 # Offline tests for the watcher's pure functions and the scripts' syntax. Changes nothing.
-#   powershell -ExecutionPolicy Bypass -File .\tests\test_watcher.ps1
+#   powershell -ExecutionPolicy Bypass -File ./tests/test_watcher.ps1
 # The functions are read out of watcher.ps1 itself, so the test always checks the real code.
 
 $ErrorActionPreference = 'Stop'
@@ -14,7 +14,7 @@ function Check([string]$name, [bool]$ok, [string]$detail = '') {
 
 # 1. Every script parses in this PowerShell, and the watcher is plain ASCII (PowerShell 5.1
 #    reads a file without a BOM as the local code page, so non-ASCII would break it).
-foreach ($f in @('watcher.ps1', 'setup.ps1', 'install.ps1', 'uninstall.ps1', 'test.ps1', 'tests\test_watcher.ps1')) {
+foreach ($f in @('watcher.ps1', 'setup.ps1', 'install.ps1', 'uninstall.ps1', 'test.ps1', 'tests/test_watcher.ps1')) {
   $errs = $null; $tokens = $null
   [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Repo $f), [ref]$tokens, [ref]$errs) | Out-Null
   Check "parses: $f" ($errs.Count -eq 0) (($errs | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Message)" }) -join '; ')
@@ -78,7 +78,7 @@ $en = [string][char]0x2013; $em = [string][char]0x2014
 Check 'en dash between numbers becomes "to"' ((Clean-Text "3${en}5 days") -eq '3 to 5 days') (Clean-Text "3${en}5 days")
 Check 'em dash becomes a comma' ((Clean-Text "fast ${em} and cheap") -eq 'fast, and cheap') (Clean-Text "fast ${em} and cheap")
 $b = Clean-Text '[[ROAS]] up'
-Check '[[x]] becomes Unicode bold' ($b -ne 'ROAS up' -and $b.EndsWith(' up') -and $b.Length -gt 'ROAS up'.Length) $b
+Check '[[x]] becomes Unicode bold' (-not [string]::Equals($b, 'ROAS up', [StringComparison]::Ordinal) -and $b.EndsWith(' up') -and $b.Length -gt 'ROAS up'.Length) $b
 
 # 6. Reading the model's reply
 $j = Extract-Json "thinking...`n<<<JSON`n{`"decision`": `"skip`", `"skip_reason`": `"Score 2`"}`nJSON>>>`nbye"

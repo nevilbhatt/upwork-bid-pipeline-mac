@@ -29,29 +29,30 @@ if ($Cfg) {
 
 # 2b. Prompts present, with no template gaps left
 foreach ($f in @('draft.md', 'submit.md', 'profile.md', 'letter-close.txt')) {
-  $p = Join-Path $Root "prompts\$f"
-  if (-not (Test-Path $p)) { Report "prompts\$f" $false 'missing: run setup.ps1 prompts'; continue }
+  $p = Join-Path $Root "prompts/$f"
+  if (-not (Test-Path $p)) { Report "prompts/$f" $false 'missing: run setup.ps1 prompts'; continue }
   $text = [System.IO.File]::ReadAllText($p, $Utf8)
   $gaps = [regex]::Matches($text, '\{\{[A-Z_]+\}\}') | ForEach-Object { $_.Value } | Where-Object { $_ -notin @('{{SERVER}}', '{{OWNER_NAME}}') } | Select-Object -Unique
-  Report "prompts\$f" (@($gaps).Count -eq 0) ($(if ($gaps) { "unfilled: $($gaps -join ', ')" } else { '' }))
+  Report "prompts/$f" (@($gaps).Count -eq 0) ($(if ($gaps) { "unfilled: $($gaps -join ', ')" } else { '' }))
 }
 
 # 3. Claude Code present
 $claude = Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-$exe = if ($claude) { $claude.Source } else { Join-Path $env:USERPROFILE '.local\bin\claude.exe' }
+$exe = if ($claude) { $claude.Source } elseif ($IsMacOS) { Join-Path $HOME '.local/bin/claude' } else { Join-Path $env:USERPROFILE '.local\bin\claude.exe' }
 Report 'claude found' (Test-Path $exe) $exe
 if (Test-Path $exe) { Report 'claude version' $true ((& $exe --version) -join ' ') }
 
 # 4. No API key that would switch billing away from the subscription
 $keys = @('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN') | Where-Object {
-  [Environment]::GetEnvironmentVariable($_, 'User') -or [Environment]::GetEnvironmentVariable($_, 'Machine')
+  if ($IsMacOS) { (Test-Path "Env:$_") -or ((& launchctl getenv $_ 2>$null) -ne $null -and (& launchctl getenv $_ 2>$null) -ne '') }
+  else { [Environment]::GetEnvironmentVariable($_, 'User') -or [Environment]::GetEnvironmentVariable($_, 'Machine') }
 }
 Report 'subscription billing' ($keys.Count -eq 0) ($(if ($keys) { "set: $($keys -join ', '), the watcher ignores them" } else { 'no API key set' }))
 
 # 5. Sheet reachable with the pipeline key
 if ($Cfg) {
   try {
-    $body = $Utf8.GetBytes((@{ action = 'heartbeat'; key = $Cfg.pipelineKey; state = 'test'; detail = 'Pre-flight check from test.ps1'; host = $env:COMPUTERNAME } | ConvertTo-Json -Compress))
+    $body = $Utf8.GetBytes((@{ action = 'heartbeat'; key = $Cfg.pipelineKey; state = 'test'; detail = 'Pre-flight check from test.ps1'; host = $(if ($IsMacOS) { [Environment]::MachineName } else { $env:COMPUTERNAME }) } | ConvertTo-Json -Compress))
     $r = Invoke-WebRequest -Uri $Cfg.webAppUrl -Method Post -Body $body -ContentType 'text/plain; charset=utf-8' -UseBasicParsing -TimeoutSec 60
     $j = $Utf8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json
     Report 'sheet connection' ([bool]$j.ok) ($j | ConvertTo-Json -Compress)

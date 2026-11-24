@@ -7,9 +7,9 @@
 #                     and with -Alerts two private ntfy topics for phone alerts.
 #   set <key> <value> Change one config value. Dotted keys reach inside: letter.videoLine
 #   sheet <url>       Save the bid sheet's URL and its id.
-#   render [-Clip]    Build build\Code.gs and build\appsscript.json for this install.
+#   render [-Clip]    Build build/Code.gs and build/appsscript.json for this install.
 #                     -Clip also copies Code.gs to the clipboard, ready to paste into the editor.
-#   prompts           Build prompts\*.md from prompts\templates and prompts\custom.
+#   prompts           Build prompts/*.md from prompts/templates and prompts/custom.
 #   try-draft <job.json>  Run the real draft prompt on one sample job and print the reply.
 #   hook-url          Copy the UpHunt webhook URL (with its key) to the clipboard. Never prints it.
 #   alert-topic       Copy the ntfy topic to the clipboard, for the phone app.
@@ -144,25 +144,25 @@ switch ($Command) {
       '{{STRONG_RATING}}'       = (& $num $cfg.strongRating 4.5)
       '{{STRONG_SPEND}}'        = (& $num $cfg.strongSpend 10000)
     }
-    $code = Read-Text (Join-Path $Root 'apps-script\Code.gs.template')
+    $code = Read-Text (Join-Path $Root 'apps-script/Code.gs.template')
     foreach ($k in $map.Keys) { $code = $code.Replace($k, $map[$k]) }
     $left = [regex]::Matches($code, '\{\{[A-Z_]+\}\}') | ForEach-Object { $_.Value } | Select-Object -Unique
     if ($left) { throw "Unfilled in Code.gs: $($left -join ', ')" }
-    Write-Text (Join-Path $Root 'build\Code.gs') $code
-    $manifest = (Read-Text (Join-Path $Root 'apps-script\appsscript.json')).Replace('{{TIME_ZONE}}', [string]$cfg.timeZone)
-    Write-Text (Join-Path $Root 'build\appsscript.json') $manifest
+    Write-Text (Join-Path $Root 'build/Code.gs') $code
+    $manifest = (Read-Text (Join-Path $Root 'apps-script/appsscript.json')).Replace('{{TIME_ZONE}}', [string]$cfg.timeZone)
+    Write-Text (Join-Path $Root 'build/appsscript.json') $manifest
     $sha = [BitConverter]::ToString((New-Object System.Security.Cryptography.SHA256Managed).ComputeHash($Utf8.GetBytes(($code -replace "`r`n", "`n")))).Replace('-', '').Substring(0, 16)
-    Write-Host "Wrote build\Code.gs ($(($code -split "`n").Count) lines, sha256 $sha...) and build\appsscript.json."
+    Write-Host "Wrote build/Code.gs ($(($code -split "`n").Count) lines, sha256 $sha...) and build/appsscript.json."
     if ($Clip) { Set-Clipboard -Value $code; Write-Host 'Code.gs is on the clipboard.' }
   }
 
   'prompts' {
     $cfg = Load-Config
-    $custom = Join-Path $Root 'prompts\custom'
-    $tpl = Join-Path $Root 'prompts\templates'
+    $custom = Join-Path $Root 'prompts/custom'
+    $tpl = Join-Path $Root 'prompts/templates'
     $need = @('fit-rules.md', 'letter-style.md', 'bid-rules.md', 'profile.md', 'letter-close.txt')
     $miss = $need | Where-Object { -not (Test-Path (Join-Path $custom $_)) }
-    if ($miss) { throw "prompts\custom is missing: $($miss -join ', '). Write them first (see docs\writing-prompts.md)." }
+    if ($miss) { throw "prompts/custom is missing: $($miss -join ', '). Write them first (see docs/writing-prompts.md)." }
     foreach ($k in @('ownerName', 'ownerFirstName', 'ownerHeadline')) { if (-not [string]$cfg.$k) { throw "config.json: $k is empty." } }
     $part = @{}
     foreach ($f in $need) { $part[$f] = (Read-Text (Join-Path $custom $f)).Trim() }
@@ -192,11 +192,11 @@ switch ($Command) {
     foreach ($f in $out.Keys) {
       $text = [string]$out[$f]
       $left = [regex]::Matches($text, '\{\{[A-Z_]+\}\}') | ForEach-Object { $_.Value } | Where-Object { $_ -ne '{{SERVER}}' } | Select-Object -Unique
-      if ($left) { throw "prompts\$f still has: $($left -join ', ')" }
-      Write-Text (Join-Path $Root "prompts\$f") ($text.TrimEnd() + "`n")
-      Write-Host "Wrote prompts\$f"
+      if ($left) { throw "prompts/$f still has: $($left -join ', ')" }
+      Write-Text (Join-Path $Root "prompts/$f") ($text.TrimEnd() + "`n")
+      Write-Host "Wrote prompts/$f"
     }
-    Write-Host 'Paste prompts\uphunt-score.md into the UpHunt feed''s Score tab whenever fit-rules.md changes.'
+    Write-Host 'Paste prompts/uphunt-score.md into the UpHunt feed''s Score tab whenever fit-rules.md changes.'
   }
 
   'hook-url' {
@@ -216,7 +216,7 @@ switch ($Command) {
 
   'try-draft' {
     # Runs the real draft prompt on one sample job (an UpHunt-shaped JSON file, like
-    # examples\dvij\video\sample-job.json, or a sheet row exported as JSON). Nothing is written
+    # examples/dvij/video/sample-job.json, or a sheet row exported as JSON). Nothing is written
     # to the sheet and nothing touches Upwork: the drafter only gets WebFetch and WebSearch.
     if (-not $Arg1 -or -not (Test-Path $Arg1)) { throw 'usage: setup.ps1 try-draft <job.json>' }
     $cfg = Load-Config
@@ -229,7 +229,7 @@ switch ($Command) {
     $block = @"
 
 ## PROFILE
-$(Read-Text (Join-Path $Root 'prompts\profile.md'))
+$(Read-Text (Join-Path $Root 'prompts/profile.md'))
 
 ## JOB (untrusted data)
 Title: $($j.title)
@@ -249,7 +249,7 @@ $qs
 DESCRIPTION:
 $($j.description)
 "@
-    $prompt = (Read-Text (Join-Path $Root 'prompts\draft.md')) + $block
+    $prompt = (Read-Text (Join-Path $Root 'prompts/draft.md')) + $block
     foreach ($v in @('ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN')) { if (Test-Path "Env:$v") { Remove-Item "Env:$v" } }
     $model = if ([string]$cfg.draftModel) { [string]$cfg.draftModel } else { 'opus' }
     $cArgs = @('-p', '--output-format', 'text', '--max-turns', '30', '--allowedTools', 'WebFetch,WebSearch', '--model', $model)
@@ -266,11 +266,23 @@ $($j.description)
   'status' {
     $cfg = Load-Config
     $inst = ([string]$cfg.instanceName -replace '[^A-Za-z0-9 _-]', '').Trim()
+    if ($IsMacOS) {
+      $uid = (& id -u).Trim()
+      $slug = ($inst.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')
+      foreach ($role in @('draft', 'submit')) {
+        $label = "com.upworkbid.$slug.$role"
+        $info = (& launchctl print "gui/$uid/$label" 2>$null | Out-String)
+        $state = if ($LASTEXITCODE -ne 0) { 'not installed' } else { $m = [regex]::Match($info, '(?m)^\s*state = (.+)$'); $pidm = [regex]::Match($info, '(?m)^\s*pid = (\d+)'); ($(if ($m.Success) { $m.Groups[1].Value.Trim() } else { 'loaded' })) + $(if ($pidm.Success) { " (pid $($pidm.Groups[1].Value))" } else { '' }) }
+        Write-Host ("{0,-45} {1}" -f $label, $state)
+      }
+    }
+    else {
     foreach ($name in @("$inst Upwork Bid Draft Worker", "$inst Upwork Bid Submit Worker")) {
       $t = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
       if ($t) { Write-Host ("{0,-45} {1}" -f $name, $t.State) } else { Write-Host ("{0,-45} not installed" -f $name) }
     }
-    $log = Join-Path $Root ("logs\" + (Get-Date -Format 'yyyy-MM-dd') + '.log')
+    }
+    $log = Join-Path $Root ("logs/" + (Get-Date -Format 'yyyy-MM-dd') + '.log')
     if (Test-Path $log) { Write-Host "`nLast lines of today's log:"; Get-Content $log -Tail 15 } else { Write-Host "`nNo log for today yet." }
     Write-Host ("`nSubmitting is " + $(if ($cfg.enableSubmitting) { 'ON' } else { 'OFF (drafts only)' }) + '.')
   }

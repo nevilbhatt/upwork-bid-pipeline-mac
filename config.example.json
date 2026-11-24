@@ -46,6 +46,6 @@
   "videoShare": 1.0,
   "videoTimeoutSeconds": 180,
   "pythonExe": "",
-  "wistiaTokenFile": "secrets\\wistia-token.txt",
+  "wistiaTokenFile": "secrets/wistia-token.txt",
   "wistiaProjectId": ""
 }

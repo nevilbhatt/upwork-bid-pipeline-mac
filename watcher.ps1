@@ -32,11 +32,14 @@ $LogDir = Join-Path $Root 'logs'
 $RunDir = Join-Path $LogDir 'runs'
 $WorkDir = Join-Path $Root 'work'
 foreach ($d in @($LogDir, $RunDir, $WorkDir)) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d | Out-Null } }
-function Read-Prompt([string]$name) { return [System.IO.File]::ReadAllText((Join-Path $Root "prompts\$name"), $Utf8) }
+function Read-Prompt([string]$name) { return [System.IO.File]::ReadAllText((Join-Path $Root "prompts/$name"), $Utf8) }
 # Changing watcher.ps1 or config.json makes the watcher restart itself between jobs.
 $WatchFiles = @((Join-Path $Root 'watcher.ps1'), (Join-Path $Root 'config.json'))
 $StartStamp = ($WatchFiles | ForEach-Object { (Get-Item $_).LastWriteTimeUtc.Ticks }) -join ','
 $HostName = $env:COMPUTERNAME
+# macOS port: $IsMacOS is $null on Windows PowerShell 5.1, so Windows keeps the original behaviour.
+if ($IsMacOS) { $HostName = [Environment]::MachineName }
+$ShellName = if ($IsMacOS) { 'Terminal' } else { 'PowerShell' }
 
 # Claude Code bills your Claude subscription only when no API key is set. Remove any
 # so a stray key can never switch this to pay-as-you-go API billing.
@@ -57,6 +60,12 @@ function Prune-Logs {
 }
 
 function Notify([string]$title, [string]$text) {
+  if ($IsMacOS) {
+    # Title and text go in as arguments, never into the script source, so a job title can't inject AppleScript.
+    try { & /usr/bin/osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' -e 'end run' $title $text | Out-Null }
+    catch { Log "notify failed: $($_.Exception.Message)" }
+    return
+  }
   try {
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
@@ -100,6 +109,10 @@ function Minutes-Since([string]$iso) {
 function Find-Claude {
   $cmd = Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($cmd) { return $cmd.Source }
+  if ($IsMacOS) {
+    foreach ($p in @((Join-Path $HOME '.local/bin/claude'), '/opt/homebrew/bin/claude', '/usr/local/bin/claude')) { if (Test-Path $p) { return $p } }
+    return $null
+  }
   $fallback = Join-Path $env:USERPROFILE '.local\bin\claude.exe'
   if (Test-Path $fallback) { return $fallback }
   return $null
@@ -175,6 +188,12 @@ function Relay-Alerts($resp) {
   }
 }
 
+# Kill a process and everything it started (Claude Code spawns helpers).
+function Stop-Tree($p) {
+  if ($IsMacOS) { try { $p.Kill($true) } catch { } }
+  else { & taskkill.exe /PID $p.Id /T /F 2>$null | Out-Null }
+}
+
 # ---------- Claude Code ----------
 function Run-Claude([string]$prompt, [string]$tools, [int]$timeoutSec, [string]$tag, [string]$model = '', [string]$effort = '') {
   $stamp = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $tag
@@ -189,7 +208,7 @@ function Run-Claude([string]$prompt, [string]$tools, [int]$timeoutSec, [string]$
     -RedirectStandardInput $inFile -RedirectStandardOutput $outFile -RedirectStandardError $errFile `
     -NoNewWindow -PassThru
   if (-not $p.WaitForExit($timeoutSec * 1000)) {
-    & taskkill.exe /PID $p.Id /T /F 2>$null | Out-Null
+    Stop-Tree $p
     return @{ kind = 'timeout'; text = ''; turns = 99 }
   }
   $out = ''; $err = ''
@@ -345,7 +364,7 @@ function Get-Video($job) {
   try {
     $safe = ([string]$job.id -replace '[^A-Za-z0-9_-]', '')
     if (-not $safe) { $safe = 'job' }
-    $dir = Join-Path $WorkDir "videos\$safe"
+    $dir = Join-Path $WorkDir "videos/$safe"
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     $resultFile = Join-Path $dir 'result.json'
     # Already made for this job (for example before a pause): reuse it, never upload twice.
@@ -361,7 +380,7 @@ function Get-Video($job) {
     $jobFile = Join-Path $dir 'job.json'
     [System.IO.File]::WriteAllText($jobFile, ($job | ConvertTo-Json -Depth 6), $Utf8)
     $outFile = Join-Path $dir 'out.txt'; $errFile = Join-Path $dir 'err.txt'
-    $script = Join-Path $Root 'video\bidvideo.py'
+    $script = Join-Path $Root 'video/bidvideo.py'
     $vArgs = @("`"$script`"", 'make', "`"$jobFile`"", "`"$dir`"", "`"$tokenFile`"")
     if ($Cfg.wistiaProjectId) { $vArgs += [string]$Cfg.wistiaProjectId }
     # Uploaded last time but cut off before the link came back: only fetch the link.
@@ -374,7 +393,7 @@ function Get-Video($job) {
     $limit = [int]$Cfg.videoTimeoutSeconds
     if ($limit -le 0) { $limit = 150 }
     if (-not $p.WaitForExit($limit * 1000)) {
-      & taskkill.exe /PID $p.Id /T /F 2>$null | Out-Null
+      Stop-Tree $p
       return @{ ok = $false; error = "took longer than $limit seconds" }
     }
     $out = ''
@@ -393,9 +412,11 @@ function Get-Video($job) {
     Get-ChildItem $dir -File | Where-Object { $_.Name -notin @('result.json', 'job.json', 'uploaded.json') } | Remove-Item -Force -ErrorAction SilentlyContinue
     # Swap Wistia's automatic transcript for the exact one, in the background so the bid isn't held up.
     if ($res.hashed_id) {
-      Start-Process -FilePath $py -ArgumentList @("`"$script`"", 'captions', [string]$res.hashed_id, "`"$tokenFile`"") `
-        -WorkingDirectory (Join-Path $Root 'video') -WindowStyle Hidden `
-        -RedirectStandardOutput (Join-Path $dir 'captions.txt') -RedirectStandardError (Join-Path $dir 'captions-err.txt') | Out-Null
+      $capArgs = @{ FilePath = $py; ArgumentList = @("`"$script`"", 'captions', [string]$res.hashed_id, "`"$tokenFile`"")
+        WorkingDirectory = (Join-Path $Root 'video')
+        RedirectStandardOutput = (Join-Path $dir 'captions.txt'); RedirectStandardError = (Join-Path $dir 'captions-err.txt') }
+      if (-not $IsMacOS) { $capArgs['WindowStyle'] = 'Hidden' }
+      Start-Process @capArgs | Out-Null
     }
     Log "video $($job.id): $($res.url) ($($res.seconds) s render, $($res.link_type))"
     return @{ ok = $true; url = [string]$res.url }
@@ -614,6 +635,8 @@ while ($true) {
     if ($nowStamp -ne $StartStamp) {
       Log 'watcher.ps1 or config.json changed: restarting'
       $Mutex.ReleaseMutex(); $Mutex.Dispose()
+      # On macOS launchd (KeepAlive) starts the fresh copy; starting one here would run two.
+      if ($IsMacOS) { exit 0 }
       Start-Process -FilePath 'powershell.exe' -WorkingDirectory $Root -WindowStyle Hidden `
         -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$(Join-Path $Root 'watcher.ps1')`"", '-Role', $Role)
       exit 0
@@ -658,8 +681,8 @@ while ($true) {
       $PausedUntil = (Get-Date).AddMinutes($mins)
       $PausedAtMs = [double][DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
       if ($outcome.pause -eq 'upwork') {
-        $PauseDetail = "Upwork needs reconnecting: open PowerShell, run claude, type /mcp, reconnect $($Cfg.upworkServer). Next try $($PausedUntil.ToString('HH:mm'))"
-        if ($UpworkStrikes -eq 1) { Push 'Bids paused: reconnect Upwork' "Open PowerShell, run claude, type /mcp and reconnect $($Cfg.upworkServer). Approved bids are waiting and will go out once it works. ($($outcome.text))" 5 'rotating_light' }
+        $PauseDetail = "Upwork needs reconnecting: open $ShellName, run claude, type /mcp, reconnect $($Cfg.upworkServer). Next try $($PausedUntil.ToString('HH:mm'))"
+        if ($UpworkStrikes -eq 1) { Push 'Bids paused: reconnect Upwork' "Open $ShellName, run claude, type /mcp and reconnect $($Cfg.upworkServer). Approved bids are waiting and will go out once it works. ($($outcome.text))" 5 'rotating_light' }
       } else {
         $PauseDetail = "Not enough Connects on Upwork. Buy Connects; approved bids are waiting. Next try $($PausedUntil.ToString('HH:mm'))"
         if ($UpworkStrikes -eq 1) { Push 'Bids paused: out of Connects' "Buy Connects on Upwork. Approved bids are waiting and will retry by themselves. ($($outcome.text))" 5 'rotating_light' }
@@ -678,9 +701,9 @@ while ($true) {
       } else {
         $PausedUntil = (Get-Date).AddMinutes([int]$Cfg.loginPauseMinutes)
         $PausedAtMs = [double][DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-        $PauseDetail = 'Needs login: open PowerShell, run claude, then /login'
-        Notify 'Upwork watcher paused' 'Claude Code needs you to log in again. Open PowerShell, run claude, then /login.'
-        Push "Upwork $Role worker paused" 'Claude Code needs you to log in again. Open PowerShell, run claude, then /login.' 5 'rotating_light'
+        $PauseDetail = "Needs login: open $ShellName, run claude, then /login"
+        Notify 'Upwork watcher paused' "Claude Code needs you to log in again. Open $ShellName, run claude, then /login."
+        Push "Upwork $Role worker paused" "Claude Code needs you to log in again. Open $ShellName, run claude, then /login." 5 'rotating_light'
       }
       Log "paused: $PauseDetail"
       # Hand the job back after the pause is set, with retries, so one network blip can't

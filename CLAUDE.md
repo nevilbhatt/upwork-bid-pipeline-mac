@@ -15,7 +15,18 @@ Read `README.md` for the architecture and `docs/operations.md` for how it behave
 5. **Check the account before acting.** Before touching Google, read the account shown top right and ask the user to confirm it's the one that should own the sheet. After the Upwork MCP is connected, read the profile name back and confirm it's the bidding account.
 6. **Ask, don't guess.** If an answer is vague, ask again with an example from `examples/dvij`. If a screen doesn't look like these instructions say, stop and describe what you see.
 7. **Plain words, short replies.** The owner may not be technical. One step at a time.
-8. **Windows only.** The workers use Windows PowerShell 5.1 and Task Scheduler. Keep every `.ps1` file plain ASCII; `tests\test_watcher.ps1` checks this.
+8. **Windows or macOS.** On Windows the workers use Windows PowerShell 5.1 and Task Scheduler. Keep every `.ps1` file plain ASCII; `tests\test_watcher.ps1` checks this. See "macOS" below for the Mac differences.
+
+## macOS (branch `macos-port`)
+
+The same scripts run on a Mac under PowerShell 7 (`brew install powershell`). Every Mac change sits behind `$IsMacOS`, so Windows behaviour is untouched.
+
+- Run every command as `pwsh -NoProfile -File ./setup.ps1 <command>` instead of `powershell -ExecutionPolicy Bypass -File .\setup.ps1 <command>`. Tests: `pwsh -NoProfile -File ./tests/test_watcher.ps1` and `node tests/test_code_gs.js`.
+- `install` creates two launchd agents, `~/Library/LaunchAgents/com.upworkbid.<instance>.draft.plist` and `.submit.plist`, in the user's GUI session so Claude Code can use its keychain login. KeepAlive restarts a worker within a minute; a worker exits by itself when `watcher.ps1` or `config.json` changes and launchd starts the fresh copy. launchd output goes to `logs/launchd-<role>.*.log`.
+- `status` reads `launchctl print`; `uninstall` boots both agents out and removes the plists.
+- Notifications use macOS Notification Center. Where these instructions say "open PowerShell", open Terminal.
+- Keep the Mac awake on power: `sudo pmset -c sleep 0` (the owner runs it). A closed lid still sleeps unless an external display is attached. Keep the repo in the home folder, not Documents or Desktop, which macOS privacy protection can block for background processes.
+- Phase 0 on a Mac: `sw_vers` instead of `[Environment]::OSVersion`; check `echo $ANTHROPIC_API_KEY` and `launchctl getenv ANTHROPIC_API_KEY` are empty.
 
 ## Phase 0: check the machine
 

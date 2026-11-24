@@ -14,11 +14,73 @@ $Instance = ([string]$Cfg.instanceName -replace '[^A-Za-z0-9 _-]', '').Trim()
 if (-not $Instance) { throw 'config.json has no instanceName. Run setup.ps1 init first.' }
 
 $claude = Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $claude -and -not (Test-Path (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))) {
+if ($IsMacOS) {
+  if (-not $claude) { foreach ($p in @((Join-Path $HOME '.local/bin/claude'), '/opt/homebrew/bin/claude', '/usr/local/bin/claude')) { if (Test-Path $p) { $claude = Get-Item $p; break } } }
+  if (-not $claude) { throw 'Claude Code was not found. Install it and log in first, then run this again.' }
+}
+elseif (-not $claude -and -not (Test-Path (Join-Path $env:USERPROFILE '.local\bin\claude.exe'))) {
   throw 'Claude Code was not found. Install it and log in first, then run this again.'
 }
 foreach ($f in @('draft.md', 'submit.md', 'profile.md', 'letter-close.txt')) {
-  if (-not (Test-Path (Join-Path $Root "prompts\$f"))) { throw "prompts\$f is missing. Run setup.ps1 prompts first." }
+  if (-not (Test-Path (Join-Path $Root "prompts/$f"))) { throw "prompts/$f is missing. Run setup.ps1 prompts first." }
+}
+
+# macOS: two launchd agents in the user's GUI session (so Claude Code can use its keychain login).
+# KeepAlive restarts a worker that exits or crashes; ThrottleInterval keeps that to once a minute.
+if ($IsMacOS) {
+  $pwsh = (Get-Command pwsh -CommandType Application | Select-Object -First 1).Source
+  $claudePath = if ($claude.Source) { $claude.Source } else { $claude.FullName }
+  $claudeDir = Split-Path -Parent $claudePath
+  $pathVar = (@($claudeDir, (Split-Path -Parent $pwsh), '/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin') | Select-Object -Unique) -join ':'
+  $logDir = Join-Path $Root 'logs'
+  if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir | Out-Null }
+  $agentDir = Join-Path $HOME 'Library/LaunchAgents'
+  if (-not (Test-Path $agentDir)) { New-Item -ItemType Directory -Path $agentDir | Out-Null }
+  $uid = (& id -u).Trim()
+  $slug = ($Instance.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')
+  $esc = { param($s) [System.Security.SecurityElement]::Escape([string]$s) }
+  foreach ($role in @('submit', 'draft')) {
+    $label = "com.upworkbid.$slug.$role"
+    $plist = Join-Path $agentDir "$label.plist"
+    $xml = @"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$(& $esc $label)</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$(& $esc $pwsh)</string>
+    <string>-NoProfile</string>
+    <string>-File</string>
+    <string>$(& $esc $Watcher)</string>
+    <string>-Role</string>
+    <string>$role</string>
+  </array>
+  <key>WorkingDirectory</key><string>$(& $esc $Root)</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>$(& $esc $pathVar)</string>
+    <key>HOME</key><string>$(& $esc $HOME)</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>$(& $esc (Join-Path $logDir "launchd-$role.out.log"))</string>
+  <key>StandardErrorPath</key><string>$(& $esc (Join-Path $logDir "launchd-$role.err.log"))</string>
+</dict>
+</plist>
+"@
+    & launchctl bootout "gui/$uid/$label" 2>$null | Out-Null
+    [System.IO.File]::WriteAllText($plist, $xml, $Utf8)
+    & launchctl bootstrap "gui/$uid" $plist
+    if ($LASTEXITCODE -ne 0) { throw "launchctl bootstrap failed for $label" }
+    Write-Host "Installed and started '$label'."
+  }
+  Write-Host "Check the sheet's Workers tab: both rows should say ONLINE within a minute."
+  Write-Host 'macOS may show a "Background item added" notice. The workers can be switched off in System Settings > General > Login Items.'
+  return
 }
 
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
