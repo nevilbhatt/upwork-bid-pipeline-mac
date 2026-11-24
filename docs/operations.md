@@ -74,6 +74,7 @@ Changes apply within seconds; the workers restart themselves. Settings marked * 
 | `pipelineKey`*, `hookKey`* | Secrets. The workers send the first; UpHunt's URL carries the second |
 | `upworkServer` | The Upwork MCP server name in Claude Code |
 | `submitTools` | Optional list of the Upwork tools the submit step may use, without the server prefix (for example `upwork__find_jobs`). Empty allows the whole server |
+| `submitInstructions` | Optional extra rules added to every submit run, for example which Upwork org (agency) the proposal must go out under |
 | `enableDrafting`, `enableSubmitting` | Turn either worker's job off. Submitting starts off |
 | `pollSeconds` | How often an idle worker checks the sheet |
 | `draftTimeoutSeconds`, `submitTimeoutSeconds`, `maxTurns` | Limits on each Claude run (drafting gets 600 seconds at high effort) |
@@ -88,6 +89,7 @@ Changes apply within seconds; the workers restart themselves. Settings marked * 
 | `lowRateMax`*, `strongRating`*, `strongSpend`* | Drop hourly jobs topping out under `lowRateMax` unless the client is rated above `strongRating` with `strongSpend` spent. 0 turns it off |
 | `letter.greeting`, `letter.greetingNoName`, `letter.videoLine` | The fixed opening of every letter. `{name}` is the client's first name. An empty `videoLine` means no video |
 | `letter.warnBelowWords`, `letter.warnAboveWords` | A note when the body is outside this length |
+| `letter.flagPattern` | Optional regex of words or characters that must never be sent. Each hit in a draft's letter or answers is listed in Notes as a compliance warning |
 | `videoEnabled`, `videoShare`, `videoTimeoutSeconds`, `pythonExe`, `wistiaTokenFile`, `wistiaProjectId` | The bid video (see video-setup.md). `videoShare` below 1 sends video on that share of bids only, for a test |
 
 ## Files on the laptop

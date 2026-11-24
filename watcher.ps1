@@ -496,6 +496,13 @@ function Finish-Draft($job, $r) {
   if ($Cfg.letter -and $Cfg.letter.warnAboveWords) { $wMax = [int]$Cfg.letter.warnAboveWords }
   if ($words -gt $wMax -or $words -lt $wMin) { $notes += "Body is $words words; outside $wMin to $wMax." }
   if ($body -match 'https?://|www\.|@[A-Za-z0-9-]+\.') { $notes += 'WARNING: the body contains a link or address. Remove it before approving.' }
+  # letter.flagPattern (config.json): a regex for words the owner never wants sent, checked in the
+  # body and the answers. Each hit is listed so it can be fixed before approving.
+  if ($Cfg.letter -and [string]$Cfg.letter.flagPattern) {
+    $hits = [regex]::Matches(($body + "`n" + ($answers -join "`n")), [string]$Cfg.letter.flagPattern, 'IgnoreCase') |
+      ForEach-Object { $_.Value.Trim() } | Select-Object -Unique
+    if ($hits) { $notes += 'WARNING: compliance: remove ' + (($hits | ForEach-Object { '"' + $_ + '"' }) -join ', ') + ' before approving.' }
+  }
   $w = Call-Queue-Retry @{
     action = 'complete_draft'; id = $job.id; token = $job.token; decision = 'draft'
     letter = $letter; answers = ($answers -join "`n`n"); bid = $bid; notes = ($notes -join "`n")
@@ -533,7 +540,11 @@ function Do-Submit($job) {
     if ($videoLink) { $letter = $letter.Replace($VideoMark, $videoLink) } else { $letter = Remove-VideoLine $letter }
     Heartbeat 'working' "submit: $($job.title)"
   }
-  $prompt = (Read-Prompt 'submit.md').Replace('{{SERVER}}', [string]$Cfg.upworkServer).Replace('{{OWNER_NAME}}', [string]$Cfg.ownerName) + @"
+  $prompt = (Read-Prompt 'submit.md').Replace('{{SERVER}}', [string]$Cfg.upworkServer).Replace('{{OWNER_NAME}}', [string]$Cfg.ownerName)
+  # submitInstructions (config.json): owner-specific rules for the submit run, such as which
+  # Upwork org the proposal must go out under. Trusted text from the owner, not from a job.
+  if ([string]$Cfg.submitInstructions) { $prompt += "`n`nACCOUNT RULES FROM THE OWNER:`n" + [string]$Cfg.submitInstructions }
+  $prompt += @"
 
 ## JOB
 ID: $($job.id)
