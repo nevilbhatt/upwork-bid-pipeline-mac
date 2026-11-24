@@ -552,7 +552,12 @@ $($job.questions)
 Screening answers:
 $($job.answers)
 "@
+  # submitTools (config.json) narrows the submit run to named Upwork tools, e.g. "upwork__find_jobs".
+  # Without it the whole server is allowed, as before.
   $tools = 'mcp__' + [string]$Cfg.upworkServer
+  if ($Cfg.submitTools -and @($Cfg.submitTools).Count -gt 0) {
+    $tools = (@($Cfg.submitTools) | ForEach-Object { 'mcp__' + [string]$Cfg.upworkServer + '__' + [string]$_ }) -join ','
+  }
   $r = Run-Claude $prompt $tools ([int]$Cfg.submitTimeoutSeconds) 'submit' ([string]$Cfg.submitModel) ([string]$Cfg.submitEffort)
 
   # Nothing ran yet (usage limit or login hit at the very start): safe to try again later.

@@ -73,6 +73,7 @@ Changes apply within seconds; the workers restart themselves. Settings marked * 
 | `webAppUrl` | The sheet script's web app URL, ending in /exec |
 | `pipelineKey`*, `hookKey`* | Secrets. The workers send the first; UpHunt's URL carries the second |
 | `upworkServer` | The Upwork MCP server name in Claude Code |
+| `submitTools` | Optional list of the Upwork tools the submit step may use, without the server prefix (for example `upwork__find_jobs`). Empty allows the whole server |
 | `enableDrafting`, `enableSubmitting` | Turn either worker's job off. Submitting starts off |
 | `pollSeconds` | How often an idle worker checks the sheet |
 | `draftTimeoutSeconds`, `submitTimeoutSeconds`, `maxTurns` | Limits on each Claude run (drafting gets 600 seconds at high effort) |
