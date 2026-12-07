@@ -134,3 +134,35 @@ Six ready-made test posts in UpHunt's format are in `examples/shubham/testjobs/`
 - **Re-drafting:** set a row's Status back to `New` to redraft it after prompt changes.
 - **Bid pacing:** a "Daily cap reached" or "Spacing bids" detail in the Workers tab is normal. The watchdog's "approved bid not picked up within 3 minutes" alert can fire during spacing.
 - **Shubham's install:** his sheet and UpHunt feed still exist; his workers and MCP were removed from the first Mac on 7 Dec 2026. To restore him, install this repo on his own machine with `examples/shubham/` as his settings, and create a new sheet or reuse his.
+
+## Optional: Bid Ticker (automatic approval)
+
+`bid-ticker/` is a separate small app (Python standard library, plus its own Apps Script "bridge" on the same sheet). It watches the Jobs tab and **ticks Approved by itself**:
+- only on the newest row;
+- only if that row is under 5 minutes old and its Status is `Ready for review`;
+- then it rests a random 30 to 60 minutes.
+
+A tick you make by hand also starts a rest. Its own setup steps are in `bid-ticker/CLAUDE.md`; on a Mac, use `bash bid-ticker/install-mac.command` instead of the Windows shortcuts.
+
+**What it changes:** with Bid Ticker live **and** `enableSubmitting` true, bids go out with **no person reading them first**. The pipeline's safety story, the terms note in phase 9 and the owner's skill (COMPLIANCE.md) all assume a human approves each bid. So:
+
+1. Install it only if the owner asks for it, after the pipeline itself is live and has run on manual approval for a few days.
+2. It always installs in **dry run** first (`install --dry-run`; the Activity feed shows "Would approve row ..."). Leave it there until the owner has watched several "would approve" decisions and agrees with them.
+3. Turning dry run off is a separate, explicit go from the owner, in chat, after you have restated in one line that bids will then be sent without a human read.
+4. Keep `submitDailyCap` and `submitSpacingMinutes` set. Bid Ticker's 30 to 60 minute rest is already slower than the spacing; the cap is the backstop.
+
+**Column mapping for this pipeline's sheet** (header row 1, newest rows at the top):
+
+```bash
+python3 setup.py init --sheet-url "<sheet URL with #gid=0>" --newest top \
+  --col id="Job ID" --col postedAt="Posted At" --col status="Status" --col approved="Approved" \
+  --col title="Title" --col score="Score" --col feed="Feed" --col bid="Bid" --col url="URL" \
+  --name "Bid Ticker <name>" --port 47821 --link-label "Open on Upwork" \
+  --fresh-minutes 5 --cooldown-min 30 --cooldown-max 60 --required-status "Ready for review"
+```
+
+**Notes from the first install:**
+- `Posted At` is a real date column (hidden column D), so ages are right.
+- The bridge is a **second** Apps Script project on the same sheet. Deploy it from the sheet owner's Google account, with access set to Anyone.
+- "Read failed: The read operation timed out" now and then is normal; it retries.
+- One Bid Ticker per sheet. On the first Mac, Bid Ticker was set up against Shubham's sheet, left paused and in dry run, and never ticked anything. It is not part of the next profile's setup unless that owner asks for it.

@@ -1,6 +1,6 @@
 # Upwork bid pipeline
 
-> **Mac install (this repo):** see "Install on a Mac" below and `SETUP-MAC.md`. The bidding skill lives in `skills/upwork-bidding-expert/`, and the first Mac install is the worked example in `examples/shubham/`.
+> **Mac install (this repo):** see "Install on a Mac" below and `SETUP-MAC.md`. The bidding skill lives in `skills/upwork-bidding-expert/`, and the first Mac install is the worked example in `examples/shubham/`. `bid-ticker/` is the optional auto-approval app (dry run by default; see SETUP-MAC.md).
 
 Bids on new Upwork jobs within minutes of posting, with a person approving every bid.
 

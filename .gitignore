@@ -26,3 +26,13 @@ __pycache__/
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Bid Ticker per-install files (see bid-ticker/.gitignore)
+bid-ticker/config.json
+bid-ticker/config.json.tmp
+bid-ticker/build/
+bid-ticker/data/
+bid-ticker/assets/
+bid-ticker/.clasp.json
+bid-ticker/url.txt
+bid-ticker/key.txt

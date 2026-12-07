@@ -1,0 +1,14 @@
+# per-install secrets and state - never commit
+config.json
+config.json.tmp
+build/
+data/
+.clasp.json
+url.txt
+key.txt
+# generated
+assets/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,180 @@
+/**
+ * Bid Ticker bridge (Google Apps Script web app).
+ *
+ * Lets the Bid Ticker engine on one laptop read the newest rows of ONE tab and
+ * tick its "Approved" checkbox. It does nothing on its own; it only answers
+ * requests that carry the secret KEY.
+ *
+ * DO NOT EDIT THIS TEMPLATE BY HAND. `python setup.py init` renders it into
+ * build/Code.gs with the double-brace placeholders filled in. Paste/push build/Code.gs.
+ */
+var CONFIG = {
+  SHEET_ID:   '{{SHEET_ID}}',      // from the sheet URL: /spreadsheets/d/<SHEET_ID>/edit
+  TAB_GID:    {{TAB_GID}},         // from the URL: #gid=<number>; null = use TAB_NAME
+  TAB_NAME:   '{{TAB_NAME}}',      // used when TAB_GID is null; '' = first tab
+  KEY:        '{{KEY}}',           // shared secret, must match config.json "key"
+  HEADER_ROW: {{HEADER_ROW}},      // row that holds the column headers
+  NEWEST:     '{{NEWEST}}',        // 'top' = newest row right under the header, 'bottom' = appended at the end
+  PEEK_ROWS:  {{PEEK_ROWS}},       // how many newest rows to return
+  // logical field -> exact header text in the sheet
+  COLUMNS:    {{COLUMNS_JSON}}
+};
+var REQUIRED = ['id', 'postedAt', 'status', 'approved'];
+
+function doGet(e) { return handle_(e && e.parameter ? e.parameter : {}); }
+function doPost(e) {
+  var p = {};
+  try { p = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+  return handle_(p);
+}
+
+/** Run once from the editor (Run > authorize) to trigger Google's permission screen. */
+function authorize() {
+  var sh = sheet_();
+  Logger.log('Authorized. Spreadsheet: "%s", tab: "%s", last row: %s',
+             sh.getParent().getName(), sh.getName(), sh.getLastRow());
+}
+
+/** Run from the editor to see exactly what the engine will receive. */
+function selfTest() {
+  Logger.log(JSON.stringify(peek_(), null, 2));
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function sheet_() {
+  var ss = SpreadsheetApp.openById(CONFIG.SHEET_ID);
+  if (CONFIG.TAB_GID !== null && CONFIG.TAB_GID !== undefined) {
+    var shs = ss.getSheets();
+    for (var i = 0; i < shs.length; i++) if (shs[i].getSheetId() === CONFIG.TAB_GID) return shs[i];
+    throw new Error('Tab with gid ' + CONFIG.TAB_GID + ' not found');
+  }
+  if (CONFIG.TAB_NAME) {
+    var s = ss.getSheetByName(CONFIG.TAB_NAME);
+    if (!s) throw new Error('Tab named "' + CONFIG.TAB_NAME + '" not found');
+    return s;
+  }
+  return ss.getSheets()[0];
+}
+
+function colLetter_(n) {
+  var s = '';
+  while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+
+function headers_(sh) {
+  var w = Math.max(sh.getLastColumn(), 1);
+  return sh.getRange(CONFIG.HEADER_ROW, 1, 1, w).getValues()[0].map(function (h) { return String(h).trim(); });
+}
+
+function cols_(sh) {
+  var hdr = headers_(sh), idx = {}, map = {};
+  for (var i = 0; i < hdr.length; i++) if (hdr[i] && !(hdr[i] in idx)) idx[hdr[i]] = i;
+  var missing = [];
+  for (var k in CONFIG.COLUMNS) {
+    var name = CONFIG.COLUMNS[k];
+    if (name && name in idx) map[k] = idx[name];
+    else if (REQUIRED.indexOf(k) >= 0) missing.push(k + ' = "' + name + '"');
+  }
+  if (missing.length) throw new Error('Missing column(s): ' + missing.join(', ') + '. Headers found: ' + hdr.filter(String).join(' | '));
+  return { map: map, width: hdr.length };
+}
+
+function toMs_(v) {
+  if (v instanceof Date) return v.getTime();
+  if (v === '' || v === null || v === undefined) return null;
+  if (typeof v === 'number') return v > 1e11 ? v : null;   // epoch ms
+  var d = new Date(v);
+  return isNaN(d.getTime()) ? null : d.getTime();
+}
+
+function isTrue_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+
+/** Newest-first list of {row, id, postedAt, status, approved, ...}. */
+function rows_(sh, c) {
+  var first = CONFIG.HEADER_ROW + 1, last = sh.getLastRow();
+  if (last < first) return [];
+  var n = CONFIG.PEEK_ROWS, start, count;
+  if (CONFIG.NEWEST === 'bottom') {
+    count = Math.min(last - first + 1, n * 4);           // read extra: trailing blank rows are common
+    start = last - count + 1;
+  } else {
+    start = first; count = Math.min(last - first + 1, n);
+  }
+  var vals = sh.getRange(start, 1, count, c.width).getValues(), m = c.map, res = [];
+  function g(r, k) { return k in m ? r[m[k]] : ''; }
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i], id = String(g(r, 'id')).trim();
+    if (CONFIG.NEWEST === 'bottom' && !id) continue;
+    res.push({
+      row: start + i,
+      id: id,
+      postedAt: toMs_(g(r, 'postedAt')),
+      status: String(g(r, 'status')).trim(),
+      approved: isTrue_(g(r, 'approved')),
+      title: String(g(r, 'title') || id),
+      score: String(g(r, 'score')),
+      feed: String(g(r, 'feed')),
+      bid: String(g(r, 'bid')),
+      url: String(g(r, 'url'))
+    });
+  }
+  if (CONFIG.NEWEST === 'bottom') res = res.reverse();
+  return res.slice(0, n);
+}
+
+function meta_(sh, c) {
+  return {
+    spreadsheet: sh.getParent().getName(),
+    tab: sh.getName(),
+    newest: CONFIG.NEWEST,
+    approvedColumn: colLetter_(c.map.approved + 1),
+    headerRow: CONFIG.HEADER_ROW
+  };
+}
+
+function peek_() {
+  var sh = sheet_(), c = cols_(sh);
+  return { ok: true, now: Date.now(), meta: meta_(sh, c), rows: rows_(sh, c) };
+}
+
+function handle_(p) {
+  try {
+    if (p.key !== CONFIG.KEY) return out_({ ok: false, error: 'unauthorized' });
+    if (p.action === 'ping') return out_({ ok: true, now: Date.now(), version: '1.1.0' });
+    if (p.action === 'headers') {
+      var s = sheet_();
+      return out_({ ok: true, spreadsheet: s.getParent().getName(), tab: s.getName(),
+                    tabs: s.getParent().getSheets().map(function (x) { return { name: x.getName(), gid: x.getSheetId() }; }),
+                    headers: headers_(s), lastRow: s.getLastRow(),
+                    sample: s.getLastRow() > CONFIG.HEADER_ROW
+                      ? s.getRange(CONFIG.HEADER_ROW + 1, 1, Math.min(3, s.getLastRow() - CONFIG.HEADER_ROW), Math.max(s.getLastColumn(), 1)).getDisplayValues()
+                      : [] });
+    }
+    if (p.action === 'peek') return out_(peek_());
+    if (p.action === 'tick') {
+      var lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      try {
+        var sh = sheet_(), c = cols_(sh), rows = rows_(sh, c), hit = null;
+        for (var i = 0; i < rows.length; i++) if (rows[i].id === String(p.id)) { hit = rows[i]; break; }
+        if (!hit) return out_({ ok: false, error: 'row not found among the newest rows' });
+        if (p.requireNewest && rows[0].id !== hit.id) return out_({ ok: false, error: 'row is no longer the newest (now row ' + hit.row + ')' });
+        if (hit.approved) return out_({ ok: false, error: 'already ticked', row: hit.row });
+        if (p.requireStatus && hit.status !== p.requireStatus) return out_({ ok: false, error: 'status is "' + hit.status + '"' });
+        var cell = sh.getRange(hit.row, c.map.approved + 1);
+        cell.setValue(true);
+        SpreadsheetApp.flush();
+        return out_({ ok: true, row: hit.row, id: hit.id, verified: isTrue_(cell.getValue()), now: Date.now() });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+    return out_({ ok: false, error: 'unknown action' });
+  } catch (err) {
+    return out_({ ok: false, error: String(err && err.message || err) });
+  }
+}
