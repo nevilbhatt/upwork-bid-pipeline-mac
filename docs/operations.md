@@ -75,6 +75,8 @@ Changes apply within seconds; the workers restart themselves. Settings marked * 
 | `upworkServer` | The Upwork MCP server name in Claude Code |
 | `submitTools` | Optional list of the Upwork tools the submit step may use, without the server prefix (for example `upwork__find_jobs`). Empty allows the whole server |
 | `submitInstructions` | Optional extra rules added to every submit run, for example which Upwork org (agency) the proposal must go out under |
+| `submitDailyCap` | Most bids submitted per local day; approved bids past the cap wait until tomorrow. 0 = no cap |
+| `submitSpacingMinutes` | `[min, max]`: a random wait between two submits, so bids never go out back to back. Empty = no wait |
 | `enableDrafting`, `enableSubmitting` | Turn either worker's job off. Submitting starts off |
 | `pollSeconds` | How often an idle worker checks the sheet |
 | `draftTimeoutSeconds`, `submitTimeoutSeconds`, `maxTurns` | Limits on each Claude run (drafting gets 600 seconds at high effort) |

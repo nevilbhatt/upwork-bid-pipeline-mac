@@ -1,5 +1,7 @@
 # Upwork bid pipeline
 
+> **Mac install (this repo):** see "Install on a Mac" below and `SETUP-MAC.md`. The bidding skill lives in `skills/upwork-bidding-expert/`, and the first Mac install is the worked example in `examples/shubham/`.
+
 Bids on new Upwork jobs within minutes of posting, with a person approving every bid.
 
 ```
@@ -45,3 +47,21 @@ What you need: Windows 10 or 11, Claude Code on a Claude subscription, Chrome wi
 - Keys live in `config.json` and `secrets\`, which git ignores. A blank key makes the sheet refuse everything.
 
 Read Upwork's API and MCP terms (upwork.com/legal) before going live. `CLAUDE.md` phase 9 explains how this pipeline uses the MCP.
+
+## Install on a Mac
+
+On the new Mac, signed in as the person who will own this install:
+
+```bash
+brew install gh
+```
+```bash
+gh auth login
+```
+```bash
+gh repo clone nevilbhatt/upwork-bid-pipeline-mac ~/upwork-bid-pipeline-<name>
+```
+
+Then open that folder in Claude Code and say **"set this up for <profile name>"**. Claude follows `SETUP-MAC.md` and `CLAUDE.md`: it installs PowerShell 7, connects that profile's own Upwork MCP, interviews you, writes the profile's letter rules from the bidding skill, and builds the sheet, workers and UpHunt feed with you.
+
+One profile per Mac. Never install a second Upwork profile on a Mac that already runs one.

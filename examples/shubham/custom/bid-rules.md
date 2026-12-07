@@ -1,0 +1,4 @@
+- Hourly: bid between $20 and $40 an hour, matched to the client's range. Take the top of their range. If it is under $20, bid $20. If it is over $40, bid $40. If only one rate is given, treat it as the top. If no rate is given, bid $30.
+- Fixed price: bid the client's budget, even when it looks low for the scope.
+- If the budget is missing or unreadable, read it from the description if stated. Otherwise propose a fair figure for the scope.
+- These are {{OWNER_FIRST}}'s standing rules, so the bid never needs a note.

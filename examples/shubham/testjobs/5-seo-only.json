@@ -1,0 +1,32 @@
+{
+ "title": "SEO specialist for blog content and backlinks",
+ "jobUrl": "https://www.upwork.com/jobs/~02test5",
+ "publishTime": "2026-11-24T12:00:00Z",
+ "jobType": "FIXED",
+ "budget": {
+  "fixedPrice": 1200
+ },
+ "client": {
+  "location": {
+   "country": "Australia"
+  },
+  "stats": {
+   "score": 4.8,
+   "totalAssignments": 30
+  },
+  "paymentMethodVerified": true
+ },
+ "skills": [
+  {
+   "name": "SEO"
+  },
+  {
+   "name": "Content Writing"
+  },
+  {
+   "name": "Link Building"
+  }
+ ],
+ "screeningQuestions": [],
+ "description": "We need an SEO expert to write 8 blog posts a month and build backlinks for our accounting software website. No paid ads involved."
+}

@@ -631,6 +631,21 @@ $Backoff = 0
 $LastPrune = Get-Date
 $LastHealth = [datetime]::MinValue
 $UpworkStrikes = 0
+# Bid pacing (config.json): submitDailyCap caps submitted bids per local day (0 = no cap), and
+# submitSpacingMinutes [min, max] waits a random time between two submits, so bids never go out
+# back to back on a machine-like rhythm. Both are optional.
+$NextSubmitAt = [datetime]::MinValue
+function Submits-Today {
+  $file = Join-Path $LogDir ((Get-Date -Format 'yyyy-MM-dd') + '.log')
+  if (-not (Test-Path $file)) { return 0 }
+  return @(Select-String -Path $file -Pattern '\] submit \S+: submitted' -SimpleMatch:$false).Count
+}
+function Next-Spacing {
+  $s = @($Cfg.submitSpacingMinutes)
+  if ($s.Count -lt 2 -or [double]$s[1] -le 0) { return [datetime]::MinValue }
+  $lo = [double]$s[0]; $hi = [double]$s[1]; if ($hi -lt $lo) { $hi = $lo }
+  return (Get-Date).AddSeconds((Get-Random -Minimum ([int]($lo * 60)) -Maximum ([int]($hi * 60) + 1)))
+}
 $stages = @($Role)
 if ($Role -eq 'submit' -and -not $Cfg.enableSubmitting) { $stages = @() }
 if ($Role -eq 'draft' -and -not $Cfg.enableDrafting) { $stages = @() }
@@ -678,6 +693,18 @@ while ($true) {
       Start-Sleep -Seconds ([int]$Cfg.pollSeconds); continue
     }
 
+    if ($Role -eq 'submit' -and $stages.Count -gt 0) {
+      $cap = [int]$Cfg.submitDailyCap
+      if ($cap -gt 0 -and (Submits-Today) -ge $cap) {
+        Heartbeat 'running' "Daily cap of $cap bids reached. Approved bids wait until tomorrow."
+        Start-Sleep -Seconds 120; continue
+      }
+      if ((Get-Date) -lt $NextSubmitAt) {
+        Heartbeat 'running' "Spacing bids: next submit after $($NextSubmitAt.ToString('HH:mm'))"
+        Start-Sleep -Seconds ([Math]::Min(60, [Math]::Max(5, [int]($NextSubmitAt - (Get-Date)).TotalSeconds))); continue
+      }
+    }
+
     $resp = Call-Queue @{ action = 'claim'; stages = $stages; state = 'running'; detail = 'Waiting for jobs'; relay = $true }
     if (-not $resp.ok) { throw "claim refused: $($resp.error)" }
     Relay-Alerts $resp
@@ -688,6 +715,7 @@ while ($true) {
     Log "claimed $($job.stage) $($job.id) $($job.title)"
     Heartbeat 'working' "$($job.stage): $($job.title)"
     $outcome = if ($job.stage -eq 'submit') { Do-Submit $job } else { Do-Draft $job }
+    if ($job.stage -eq 'submit') { $NextSubmitAt = Next-Spacing }
 
     if ($outcome.pause -eq 'upwork' -or $outcome.pause -eq 'connects') {
       # The job is already back as approved. Pause submitting and say what to fix, once.

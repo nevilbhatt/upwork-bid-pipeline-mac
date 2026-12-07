@@ -1,0 +1,27 @@
+{
+ "title": "Meta ads for clothing brand",
+ "jobUrl": "https://www.upwork.com/jobs/~02test6",
+ "publishTime": "2026-11-24T12:00:00Z",
+ "jobType": "HOURLY",
+ "budget": {
+  "hourlyMin": 10,
+  "hourlyMax": 25
+ },
+ "client": {
+  "location": {
+   "country": "India"
+  },
+  "stats": {
+   "score": 4.9,
+   "totalAssignments": 40
+  },
+  "paymentMethodVerified": true
+ },
+ "skills": [
+  {
+   "name": "Facebook Advertising"
+  }
+ ],
+ "screeningQuestions": [],
+ "description": "Clothing brand from Mumbai looking for someone to run Facebook and Instagram ads, budget 2 lakh per month."
+}

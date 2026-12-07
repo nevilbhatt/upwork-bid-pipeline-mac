@@ -36,16 +36,33 @@
   "strongRating": 4.5,
   "strongSpend": 10000,
   "letter": {
-    "greeting": "Hey {name}!",
-    "greetingNoName": "Hey!",
+    "greeting": "Hey,",
+    "greetingNoName": "Hey,",
     "videoLine": "",
-    "warnBelowWords": 40,
-    "warnAboveWords": 120
+    "warnBelowWords": 90,
+    "warnAboveWords": 420,
+    "flagPattern": "\\b(call|calls|called|calling|whatsapp|imessage|skype|telegram|zoom|google meet|calendly|loom|google forms?|google drive|dropbox|leverage|elevate|cutting-edge|unlock|game-changing|revolutionary|synergi[sz]e|robust|seamless|holistic|empower|curate|ecosystem|tailored solutions|drive results|take (it|you|your \\w+) to the next level|thrilled|excited to|passionate about|results-driven|I hope you're doing well|I came across your job|I would love the opportunity|perfect fit|years of experience|let's connect|delve|furthermore|Top Rated|Job Success|Google Partner)\\b|[\u2013\u2014]|\\b[\\w-]+\\.(com|org|io|ai|co|net|au|uk|sg)\\b|@\\w+"
   },
   "videoEnabled": false,
   "videoShare": 1.0,
   "videoTimeoutSeconds": 180,
   "pythonExe": "",
   "wistiaTokenFile": "secrets/wistia-token.txt",
-  "wistiaProjectId": ""
+  "wistiaProjectId": "",
+  "submitTools": [
+    "upwork__find_jobs",
+    "upwork__list_freelancer_proposals",
+    "upwork__manage_proposals",
+    "upwork__get_preview",
+    "upwork__confirm_preview",
+    "upwork__get_tool_help",
+    "upwork__list_accounts",
+    "upwork__get_profile"
+  ],
+  "submitInstructions": "",
+  "submitDailyCap": 10,
+  "submitSpacingMinutes": [
+    3,
+    10
+  ]
 }

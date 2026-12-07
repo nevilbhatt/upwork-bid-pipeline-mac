@@ -1,0 +1,30 @@
+{
+ "title": "Google Ads specialist for local HVAC company - NO AGENCIES",
+ "jobUrl": "https://www.upwork.com/jobs/~02test4",
+ "publishTime": "2026-11-24T12:00:00Z",
+ "jobType": "HOURLY",
+ "budget": {
+  "hourlyMin": 30,
+  "hourlyMax": 45
+ },
+ "client": {
+  "location": {
+   "country": "United States"
+  },
+  "stats": {
+   "score": 4.6,
+   "totalAssignments": 8
+  },
+  "paymentMethodVerified": true
+ },
+ "skills": [
+  {
+   "name": "Google Ads"
+  },
+  {
+   "name": "PPC"
+  }
+ ],
+ "screeningQuestions": [],
+ "description": "Looking for an individual freelancer (no agencies please, we have been burned twice) to manage Google Search and Local Services Ads for our HVAC business in Phoenix. About $4k/month spend."
+}

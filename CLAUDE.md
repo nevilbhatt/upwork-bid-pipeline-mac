@@ -1,5 +1,7 @@
 # Upwork bid pipeline: instructions for the Claude that sets it up
 
+> **On a Mac, read `SETUP-MAC.md` first.** It adapts every phase below to macOS, builds the letters from the owner's bidding skill in `skills/upwork-bidding-expert/`, and lists what went wrong on the first Mac install and how to avoid it. Where it disagrees with this file, `SETUP-MAC.md` wins.
+
 This repo is a working Upwork bidding system. UpHunt finds and scores new Upwork jobs and posts the good ones into a Google Sheet. Two workers on a Windows laptop pick them up: one drafts the cover letter, screening answers and bid with Claude Code; the other submits a bid through the official Upwork MCP once the owner ticks Approved in the sheet. A script inside the sheet runs a watchdog and an hourly cleanup, and phone alerts go out through ntfy. An optional step makes a personal video for each bid.
 
 When the user says "set this up" (or anything like it), run the phases below in order. You do the technical work. The user answers questions, signs in, and clicks Google's and Upwork's permission buttons.
